@@ -4,6 +4,24 @@ Next release
 All changes
 -----------
 
+- :pull:`396`: Fix two minor bugs in reporting.
+
+v3.2.0 (2021-01-24)
+===================
+
+All changes
+-----------
+
+- :pull:`394`: Increase JPype minimum version to 1.2.1.
+- :pull:`391`: Adjust test suite for pandas v1.2.0.
+- :pull:`374`: Raise clearer exceptions from :meth:`.add_par` for incorrect parameters; silently handle empty data.
+- :pull:`389`: Depend on :mod:`openpyxl` instead of :mod:`xlrd` and :mod:`xlsxwriter` for Excel I/O; :mod:`xlrd` versions 2.0.0 and later do not support :file:`.xlsx`.
+- :pull:`367`: Add a parameter for exporting all model+scenario run versions to :meth:`.Platform.export_timeseries_data`, and fix a bug where exporting all runs happens uninteneded.
+- :pull:`378`: Silence noisy output from ignored exceptions on JDBCBackend/JVM shutdown.
+- :pull:`376`: Add a utility method, :func:`.gams_version`, to check the installed version of GAMS.
+  The result is displayed by the ``ixmp show-versions`` CLI command/:func:`.show_versions`.
+- :pull:`376`: :meth:`.init_par` and related methods accept any sequence (not merely :class:`list`) of :class:`str` for the `idx_sets` and `idx_names` arguments.
+
 
 v3.1.0 (2020-08-28)
 ===================

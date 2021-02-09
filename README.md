@@ -1,5 +1,6 @@
 # The ix modeling platform (ixmp)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.4005665.svg)](https://doi.org/10.5281/zenodo.4005665)
 [![PyPI version](https://img.shields.io/pypi/v/ixmp.svg)](https://pypi.python.org/pypi/ixmp/)
 [![Anaconda version](https://img.shields.io/conda/vn/conda-forge/ixmp)](https://anaconda.org/conda-forge/ixmp)
 [![Documentation build](https://readthedocs.com/projects/iiasa-energy-program-ixmp/badge/?version=master)](https://docs.messageix.org/projects/ixmp/en/master/)
@@ -20,7 +21,7 @@ examples for a generic model instance based on Dantzig's transport problem.
 
 ## License
 
-Copyright © 2017–2020 IIASA Energy Program
+Copyright © 2017–2021 IIASA Energy, Climate, and Environment (ECE) program
 
 The platform package is licensed under the Apache License, Version 2.0 (the
 "License"); you may not use the files in this repository except in compliance
@@ -46,6 +47,7 @@ Documentation of ixmp and the MESSAGEix framework is available in two forms:
 
 The online documentation is built automatically from the contents of the
 [ixmp Github repository](https://github.com/iiasa/ixmp).
+For documentation of a specific release, e.g. `v3.2.0`, use the chooser in the sidebar.
 
 For offline use, the documentation can be built from the source code.
 See [`doc/README.rst`](doc/README.rst) for further details.
