@@ -91,6 +91,7 @@ html_static_path = ["_static"]
 # -- Options for sphinx.ext.extlinks ---------------------------------------------------
 
 extlinks = {
+    "issue": ("https://github.com/iiasa/ixmp/issue/%s", "#"),
     "pull": ("https://github.com/iiasa/ixmp/pull/%s", "PR #"),
 }
 
@@ -98,6 +99,7 @@ extlinks = {
 
 intersphinx_mapping = {
     "dask": ("https://docs.dask.org/en/stable/", None),
+    "genno": ("https://genno.readthedocs.io/en/latest", None),
     "jpype": ("https://jpype.readthedocs.io/en/latest", None),
     "message_ix": ("https://docs.messageix.org/en/latest/", None),
     "pandas": ("https://pandas.pydata.org/pandas-docs/stable/", None),

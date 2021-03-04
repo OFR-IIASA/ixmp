@@ -7,6 +7,7 @@ from .backend import BACKENDS, ItemType
 from .backend.jdbc import JDBCBackend
 from .core import IAMC_IDX, Platform, Scenario, TimeSeries
 from .model import MODELS
+from .model.base import ModelError
 from .model.dantzig import DantzigModel
 from .model.gams import GAMSModel
 from .reporting import Reporter
@@ -15,6 +16,7 @@ from .utils import show_versions
 __all__ = [
     "IAMC_IDX",
     "ItemType",
+    "ModelError",
     "Platform",
     "Reporter",
     "Scenario",
@@ -43,8 +45,8 @@ MODELS.update(
 )
 
 
-# Configure the 'ixmp' logger: write messages to std out, defaulting to level
-# WARNING and above
+# Configure the 'ixmp' logger: write messages to stdout, defaulting to level WARNING
+# and above
 log = logging.getLogger(__name__)
 log.addHandler(logging.StreamHandler())
 log.setLevel(logging.WARNING)

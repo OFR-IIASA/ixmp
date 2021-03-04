@@ -15,14 +15,13 @@ These include:
 
   .. autosummary::
      assert_logs
-     assert_qty_allclose
-     assert_qty_equal
 
 - Methods for setting up and populating test ixmp databases:
 
   .. autosummary::
-     make_dantzig
+     add_test_data
      create_test_platform
+     make_dantzig
      populate_test_platform
 
 - Methods to run and retrieve values from Jupyter notebooks:
@@ -53,14 +52,15 @@ import sys
 
 import numpy as np
 import pandas as pd
+import pint
 import pytest
+import xarray as xr
 from click.testing import CliRunner
 
 from . import cli
 from . import config as ixmp_config
 from .core import IAMC_IDX, Platform, Scenario, TimeSeries
 from .reporting import Quantity
-from .reporting.testing import assert_qty_allclose, assert_qty_equal  # noqa: F401
 
 log = logging.getLogger(__name__)
 
@@ -186,6 +186,37 @@ def bool_param_id(name):
 
 # Create and populate ixmp databases
 
+
+def add_test_data(scen: Scenario):
+    # New sets
+    t_foo = ["foo{}".format(i) for i in (1, 2, 3)]
+    t_bar = ["bar{}".format(i) for i in (4, 5, 6)]
+    t = t_foo + t_bar
+    y = list(map(str, range(2000, 2051, 10)))
+
+    # Add to scenario
+    scen.init_set("t")
+    scen.add_set("t", t)
+    scen.init_set("y")
+    scen.add_set("y", y)
+
+    # Data
+    ureg = pint.get_application_registry()
+    x = Quantity(
+        xr.DataArray(np.random.rand(len(t), len(y)), coords=[("t", t), ("y", y)]),
+        units=ureg.kg,
+    )
+
+    # As a pd.DataFrame with units
+    x_df = x.to_series().rename("value").reset_index()
+    x_df["unit"] = "kg"
+
+    scen.init_par("x", ["t", "y"])
+    scen.add_par("x", x_df)
+
+    return t, t_foo, t_bar, x
+
+
 MODEL = "canning problem"
 SCENARIO = "standard"
 HIST_DF = pd.DataFrame(
@@ -286,17 +317,21 @@ def populate_test_platform(platform):
     s4.set_as_default()
 
 
-def make_dantzig(mp, solve=False):
+def make_dantzig(mp: Platform, solve: bool = False, quiet: bool = False) -> Scenario:
     """Return :class:`ixmp.Scenario` of Dantzig's canning/transport problem.
 
     Parameters
     ----------
-    mp : ixmp.Platform
+    mp : .Platform
         Platform on which to create the scenario.
-    solve : bool or os.PathLike
-        If not :obj:`False`, then *solve* is interpreted as a path to a
-        directory, and the model ``transport_ixmp.gms`` in the directory is run
-        for the scenario.
+    solve : bool, optional
+        If :obj:`True`. then solve the scenario before returning. Default :obj:`False`.
+    quiet : bool, optional
+        If :obj:`True`, suppress console output when solving.
+
+    Returns
+    -------
+    .Scenario
 
     See also
     --------
@@ -330,7 +365,7 @@ def make_dantzig(mp, solve=False):
 
     if solve:
         # Solve the model using the GAMS code provided in the `tests` folder
-        scen.solve(model="dantzig", case="transport_standard")
+        scen.solve(model="dantzig", case="transport_standard", quiet=quiet)
 
     # add timeseries data for testing `clone(keep_solution=False)`
     # and `remove_solution()`
@@ -388,13 +423,12 @@ def run_notebook(nb_path, tmp_path, env=None, kernel=None, allow_errors=False):
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
 
     # Read the notebook
-    with open(nb_path, encoding="utf-8") as f:
-        nb = nbformat.read(f, as_version=4)
+    nb = nbformat.read(nb_path, as_version=4)
 
     # Create a client and use it to execute the notebook
     client = NotebookClient(
         nb,
-        timeout=60,
+        timeout=10,
         kernel_name=kernel or f"python{sys.version_info[0]}",
         allow_errors=allow_errors,
         resources=dict(metadata=dict(path=tmp_path)),
@@ -461,9 +495,8 @@ def get_cell_output(nb, name_or_index, kind="data"):
 def assert_logs(caplog, message_or_messages=None, at_level=None):
     """Assert that *message_or_messages* appear in logs.
 
-    Use assert_logs as a context manager for a statement that is expected to
-    trigger certain log messages. assert_logs checks that these messages are
-    generated.
+    Use assert_logs as a context manager for a statement that is expected to trigger
+    certain log messages. assert_logs checks that these messages are generated.
 
     Example
     -------
@@ -479,8 +512,7 @@ def assert_logs(caplog, message_or_messages=None, at_level=None):
     message_or_messages : str or list of str
         String(s) that must appear in log messages.
     at_level : int, optional
-        Messages must appear on 'ixmp' or a sub-logger with at least this
-        level.
+        Messages must appear on 'ixmp' or a sub-logger with at least this level.
     """
     # Wrap a string in a list
     expected = (

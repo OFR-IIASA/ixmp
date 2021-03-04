@@ -2,11 +2,10 @@ import logging
 import re
 import sys
 from collections.abc import Iterable
-from functools import partial
-from inspect import Parameter, signature
 from pathlib import Path
 from typing import Dict, Iterator, List, Tuple
 from urllib.parse import urlparse
+from warnings import warn
 
 import pandas as pd
 
@@ -14,18 +13,31 @@ from ixmp.backend import ItemType
 
 log = logging.getLogger(__name__)
 
-# globally accessible logger
+# Globally accessible logger.
+# TODO remove when :func:`logger` is removed.
 _LOGGER = None
 
 
 def logger():
-    """Access global logger"""
-    global _LOGGER
-    if _LOGGER is None:
-        logging.basicConfig()
-        _LOGGER = logging.getLogger()
-        _LOGGER.setLevel("INFO")
-    return _LOGGER
+    """Access global logger.
+
+    .. deprecated:: 3.3
+       To control logging from ixmp, instead use :mod:`logging` to retrieve it:
+
+       .. code-block:: python
+
+          import logging
+          ixmp_logger = logging.getLogger("ixmp")
+
+          # Example: set the level to INFO
+          ixmp_logger.setLevel(logging.INFO)
+    """
+    warn(
+        "ixmp.utils.logger() is deprecated as of 3.3.0, and will be removed in ixmp "
+        '5.0. Use logging.getLogger("ixmp").',
+        DeprecationWarning,
+    )
+    return logging.getLogger("ixmp")
 
 
 def as_str_list(arg, idx_names=None):
@@ -297,26 +309,6 @@ def parse_url(url):
             scenario_info["version"] = version
 
     return platform_info, scenario_info
-
-
-def partial_split(func, kwargs):
-    """Forgiving version of :func:`functools.partial`.
-
-    Returns a partial object and leftover kwargs not applicable to `func`.
-    """
-    # Names of parameters to
-    par_names = signature(func).parameters
-    func_args, extra = {}, {}
-    for name, value in kwargs.items():
-        if (
-            name in par_names
-            and par_names[name].kind == Parameter.POSITIONAL_OR_KEYWORD
-        ):
-            func_args[name] = value
-        else:
-            extra[name] = value
-
-    return partial(func, **func_args), extra
 
 
 def year_list(x):

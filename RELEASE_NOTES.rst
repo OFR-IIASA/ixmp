@@ -4,6 +4,13 @@ Next release
 All changes
 -----------
 
+- Deprecate :func:`.utils.logger` (:pull:`399`).
+- Add a `quiet` option to :meth:`.GAMSModel.solve` and use in testing (:pull:`399`).
+- :pull:`398`:
+
+  - Fix :class:`.GAMSModel` would try to write GDX data to filenames containing invalid characters on Windows.
+  - Format user-friendly exceptions when GAMSModel errors (:issue:`383`).
+- :pull:`397`: Adjust :mod:`ixmp.reporting` to use :mod:`genno`.
 - :pull:`396`: Fix two minor bugs in reporting.
 
 v3.2.0 (2021-01-24)
