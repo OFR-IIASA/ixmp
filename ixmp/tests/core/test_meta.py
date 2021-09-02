@@ -1,4 +1,6 @@
-"""Test meta functionality of ixmp.Platform and ixmp.Scenario."""
+"""Test :ref:`data-meta` functionality of :class:`.Platform` and :class:`.Scenario`."""
+# TODO move tests to .tests.backend or .tests.core, according to the class whose
+#      behaviour they actually test.
 
 import copy
 
@@ -20,6 +22,23 @@ META_ENTRIES = [
     {"mixed_category": ["string", 0.01, 2, True]},
 ]
 DANTZIG = models["dantzig"]
+
+
+@pytest.fixture(scope="function")
+def mp(test_mp_f):
+    """A test Platform.
+
+    The platform contains one time series with the "dantizg" model & scenario name from
+    :data:`testing.models`.
+
+    Unlike the other submodules of :mod:`ixmp.tests.core`, the tests in this file
+    generally require a clean platform each time, so this is a function-scoped fixture.
+    """
+    # Don't call populate_test_platform(), since this is all that's needed
+    ts = ixmp.TimeSeries(test_mp_f, **models["dantzig"], version="new")
+    ts.commit("")
+
+    yield test_mp_f
 
 
 @pytest.mark.parametrize("meta", META_ENTRIES)

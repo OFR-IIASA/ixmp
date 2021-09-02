@@ -135,6 +135,16 @@ def test_diff_items(test_mp):
         pass  # No check of the contents
 
 
+def test_filtered():
+    df = pd.DataFrame()
+    assert df is utils.filtered(df, filters=None)
+
+
+def test_isscalar():
+    with pytest.warns(DeprecationWarning):
+        assert False is utils.isscalar([3, 4])
+
+
 def test_logger_deprecated():
     with pytest.warns(DeprecationWarning):
         utils.logger()
@@ -164,7 +174,10 @@ URLS = [
     param("ixmp://example/m", None, None, marks=mark.xfail(raises=ValueError)),
     # Version not an integer
     param(
-        "ixmp://example/m#notaversion", None, None, marks=mark.xfail(raises=ValueError)
+        "ixmp://example/m/s#notaversion",
+        None,
+        None,
+        marks=mark.xfail(raises=ValueError),
     ),
     # Query string not supported
     param(
@@ -185,10 +198,14 @@ def test_parse_url(url, p, s):
     assert scenario_info == s
 
 
-def test_format_scenario_list(test_mp):
-    populate_test_platform(test_mp)
+def test_format_scenario_list(test_mp_f):
+    # Use the function-scoped fixture for precise version numbers
+    mp = test_mp_f
+    populate_test_platform(mp)
 
-    exp = [
+    # Expected results
+
+    assert [
         "",
         "Douglas Adams/",
         "  Hitchhiker#1",
@@ -200,22 +217,21 @@ def test_format_scenario_list(test_mp):
         "2 scenario name(s)",
         "2 (model, scenario) combination(s)",
         "4 total scenarios",
-    ]
-
-    # Expected results
-    assert exp == utils.format_scenario_list(test_mp)
+    ] == utils.format_scenario_list(mp)
 
     # With as_url=True
-    exp = list(
-        map(
-            lambda s: s.format(test_mp.name),
-            [
-                "ixmp://{}/Douglas Adams/Hitchhiker#1",
-                "ixmp://{}/canning problem/standard#2",
-            ],
+    assert (
+        list(
+            map(
+                lambda s: s.format(mp.name),
+                [
+                    "ixmp://{}/Douglas Adams/Hitchhiker#1",
+                    "ixmp://{}/canning problem/standard#2",
+                ],
+            )
         )
+        == utils.format_scenario_list(mp, as_url=True)
     )
-    assert exp == utils.format_scenario_list(test_mp, as_url=True)
 
 
 def test_maybe_commit(caplog, test_mp):

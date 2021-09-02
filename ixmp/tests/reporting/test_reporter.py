@@ -1,4 +1,5 @@
 import logging
+import re
 
 import pint
 import pytest
@@ -90,10 +91,14 @@ def test_platform_units(test_mp, caplog, ureg):
 
     # Unrecognized units are added automatically, with log messages emitted
     caplog.clear()
-    rep.get(x_key)
-    # NB cannot use assert_logs here. reporting.utils.parse_units uses the
-    #    pint application registry, so depending which tests are run and in
-    #    which order, this unit may already be defined.
+
+    # Protect from --verbose command-line option, which sets the level to DEBUG
+    with caplog.at_level(logging.INFO):
+        rep.get(x_key)
+
+    # NB cannot use assert_logs here. reporting.utils.parse_units uses the pint
+    #    application registry, so depending which tests are run and in which order, this
+    #    unit may already be defined.
     if len(caplog.messages):
         assert "Add unit definition: kWa = [kWa]" in caplog.messages
 
@@ -132,6 +137,7 @@ def test_platform_units(test_mp, caplog, ureg):
 
 def test_cli(ixmp_cli, test_mp, test_data_path):
     # Put something in the database
+    test_mp.open_db()
     make_dantzig(test_mp)
     test_mp.close_db()
 
@@ -160,17 +166,19 @@ def test_cli(ixmp_cli, test_mp, test_data_path):
     # TODO warning should be logged
 
     # Reporting produces the expected command-line output
-    assert result.output.endswith(
+
+    assert re.match(
         "i          j       "  # Trailing whitespace
-        """
-san-diego  chicago     1.8
-           new-york    2.5
-           topeka      1.4
-seattle    chicago     1.7
-           new-york    2.5
-           topeka      1.8
-Name: value, dtype: float64
-"""
+        r"""
+san-diego  chicago     1\.8
+           new-york    2\.5
+           topeka      1\.4
+seattle    chicago     1\.7
+           new-york    2\.5
+           topeka      1\.8
+(Name: value, )?dtype: float64
+""",
+        result.output,
     )
 
 

@@ -1,17 +1,46 @@
 Next release
 ============
 
+Migration notes
+---------------
+
+:func:`ixmp.utils.isscalar` is deprecated.
+Code should use :func:`numpy.isscalar`.
+
 All changes
 -----------
 
+- :pull:`422`: Add :meth:`.TimeSeries.transact`, for wrapping data manipulations in :meth:`~.TimeSeries.check_out` and :meth:`~.TimeSeries.commit` operations.
+- :pull:`422`: Add :doc:`data-model`, a documentation page giving a complete description of the :mod:`ixmp` data model.
+- :pull:`422`: Add the :command:`pytest --user-config` command-line option, to use user's local configuration when testing.
+- :pull:`421`: Adjust :func:`.format_scenario_list` for changes in :mod:`pandas` 1.3.0.
+
+
+.. _v3.3.0:
+
+v3.3.0 (2021-05-28)
+===================
+
+Migration notes
+---------------
+
+``rixmp`` is deprecated, though not yet removed, as newer versions of the R `reticulate <https://rstudio.github.io/reticulate/>`_ package allow direct import and use of the Python modules with full functionality.
+See the updated page for :doc:`api-r`.
+
+
+All changes
+-----------
+
+- Add ``ixmp config show`` CLI command (:pull:`416`).
+- Add :mod:`genno` and :mod:`message_ix_models` to the output of :func:`show_versions` / ``ixmp show-versions`` (:pull:`416`).
+- Clean up test suite, improve performance, increase coverage (:pull:`416`).
+- Adjust documentation for deprecation of ``rixmp`` (:pull:`416`).
 - Deprecate :func:`.utils.logger` (:pull:`399`).
 - Add a `quiet` option to :meth:`.GAMSModel.solve` and use in testing (:pull:`399`).
-- :pull:`398`:
-
-  - Fix :class:`.GAMSModel` would try to write GDX data to filenames containing invalid characters on Windows.
-  - Format user-friendly exceptions when GAMSModel errors (:issue:`383`).
-- :pull:`397`: Adjust :mod:`ixmp.reporting` to use :mod:`genno`.
-- :pull:`396`: Fix two minor bugs in reporting.
+- Fix :class:`.GAMSModel` would try to write GDX data to filenames containing invalid characters on Windows (:pull:`398`).
+- Format user-friendly exceptions when GAMSModel errors (:issue:`383`, :pull:`398`).
+- Adjust :mod:`ixmp.reporting` to use :mod:`genno` (:pull:`397`:).
+- Fix two minor bugs in reporting (:pull:`396`:).
 
 v3.2.0 (2021-01-24)
 ===================
